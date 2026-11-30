@@ -3,19 +3,38 @@ import express from "express";
 import cors from "cors";
 import { sync } from "./db.ts";
 // approutes
+import appRoutes from "./routes/appRoutes.ts";
+import cookieParser from "cookie-parser"
 
 const port = process.env.PORT;
 const host = "localhost";
 
 const app = express();
-app.use(cors())
-app.use(express.json())
+const frontendURL = "localhost:5173" //proess.env.FRONTEND_URL
 
-//appr
+app.use(cors({
+    origin: frontendURL,
+    credentials: true
+}))
+app.use(express.json())
+app.use(cookieParser())
+
+//check jwt
+if (!process.env.JWT_SECRET || !frontendURL) {
+    throw new Error ("Codemonkey, yes, you, configure me, I am missing secre!! and frontend address!!")
+}
+
+app.use((req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+        return next()
+    }
+    const origin = req.get("Origin")
+    next();
+})
 
 app.listen(port, async() =>
 {
-    if (process.env.sync === "true")
+    if (process.env.sync === "TRUE")
     {
         await sync()
     }

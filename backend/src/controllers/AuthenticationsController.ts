@@ -75,6 +75,16 @@ const AuthenticationsController = {
             EmailAddress: user.EmailAddress,
             UserStatus: user.UserStatus
         })
+    },
+    async invalidateToken(req: express.Request, res: express.Response) {
+        res.clearCookie(
+            "accessToken", {
+                httpOnly: true,
+                secure: false,
+                sameSite: "strict",
+                path: "/"
+            }
+        )
     }
 }
 

@@ -1,12 +1,12 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "./src/index.ts",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
-    "dev": "nodemon src/index.ts",
-    "debug:router": "cross-env DEBUG=router:route nodemon src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "debug:router": "cross-env DEBUG=router:route tsx watch src/index.ts",
     "watch": "tsc -w"
   },
   "keywords": [],
@@ -34,6 +34,7 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15"
   }
 }

@@ -39,13 +39,16 @@ const UserController = {
     },
     async getall(req: express.Request, res: express.Response) {
         if (!res.locals.userId) {
+            console.log("no userid")
             return res.status(403).send({error:"Access Denied"})
         }
         const handler = await db.users.findByPk(res.locals.userId)
         if (!handler) {
+            console.log("no handler")
             return res.status(403).send({error:"Access denied!"})
         }
         if (handler?.UserStatus === "admin") {
+            console.log("is admin")
             const users = await db.users.findAll();
             return res.status(200).send(
                 users.map(
@@ -55,7 +58,7 @@ const UserController = {
             )
         }
         else //kui on tavakasutaja
-        {
+        {console.log("is account")
             const users = [handler]
             return res.status(200).send(
             users.map(
@@ -64,7 +67,7 @@ const UserController = {
             )
         )
         }
-
+        console.log("no nothing returned at all")
 
     }
 

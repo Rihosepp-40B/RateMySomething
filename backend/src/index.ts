@@ -6,7 +6,7 @@ import { sync } from "./db.ts";
 import appRoutes from "./routes/appRoutes.ts";
 import cookieParser from "cookie-parser"
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8080;
 const host = "localhost";
 
 const app = express();
@@ -18,12 +18,11 @@ app.use(cors({
 }))
 app.use(express.json())
 app.use(cookieParser())
-appRoutes(app)
 
 //check jwt
-if (!process.env.JWT_SECRET || !frontendURL) {
-    throw new Error ("Codemonkey, yes, you, configure me, I am missing secre!! and frontend address!!")
-}
+//if (!process.env.JWT_SECRET || !frontendURL) {
+//    throw new Error ("Codemonkey, yes, you, configure me, I am missing secre!! and frontend address!!")
+//}
 
 app.use((req, res, next) => {
     if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
@@ -33,11 +32,19 @@ app.use((req, res, next) => {
     next();
 })
 
-app.listen(port, async() =>
+appRoutes(app)
+
+    app.listen(port, async() =>
 {
     if (process.env.sync === "TRUE")
     {
+        try {
         await sync()
+    } catch (error) {
+    let err = error as Error
+    console.log(err.message)
+}
     }
     console.log(`api jookseb aadressil http://${host}:${port}`)
 })
+

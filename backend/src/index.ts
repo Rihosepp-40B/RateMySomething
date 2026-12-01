@@ -10,7 +10,7 @@ const port = process.env.PORT;
 const host = "localhost";
 
 const app = express();
-const frontendURL = "localhost:5173" //proess.env.FRONTEND_URL
+const frontendURL = "localhost:8080" //proess.env.FRONTEND_URL
 
 app.use(cors({
     origin: frontendURL,

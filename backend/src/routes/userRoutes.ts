@@ -6,7 +6,7 @@ import UserController from "../controllers/UserController.ts"
 const router = express.Router();
 
 router.post("/", checkRequestBody, UserController.create)
-//get all
+router.get("/", jwtAuth, UserController.getall)
 //get one
 //Update
 //delete

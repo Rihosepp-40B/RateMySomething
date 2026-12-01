@@ -3,6 +3,8 @@ import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {User} from "../models/User.ts"
+import { get } from "http"
+import { error } from "console"
 
 const UserController = {
     async create(req: express.Request, res: express.Response) {
@@ -34,7 +36,39 @@ const UserController = {
         })
 
         return res.location(`${Utilities.getBaseURL(req)}/users/${result.id}`).sendStatus(201)
+    },
+    async getall(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus === "admin") {
+            const users = await db.users.findAll();
+            return res.status(200).send(
+                users.map(
+                    ({id, UserName, UserStatus, EmailAddress}) =>
+                        {return {id, UserName, UserStatus, EmailAddress}} 
+                )
+            )
+        }
+        else //kui on tavakasutaja
+        {
+            const users = [handler]
+            return res.status(200).send(
+            users.map(
+                ({id, UserName, UserStatus, EmailAddress}) =>
+                {return {id, UserName, UserStatus, EmailAddress}}
+            )
+        )
+        }
+
+
     }
+
+
 }
 
 export default UserController

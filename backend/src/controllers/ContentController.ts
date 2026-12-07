@@ -44,7 +44,16 @@ const ContentController = {
         .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
         .send({"OK":"OK"})
         .status(201);
-    }
+    },
+    async getall(req: express.Request, res: express.Response) {
+        const content = await db.content.findAll();
+        return res.status(200).send(
+            content.map(
+                ({id, Title, ImageId, TotalRatingScore, RateCounter}) =>
+                {return {id, Title, ImageId, TotalRatingScore, RateCounter}}
+            )
+        )
+    },
 }
 
 export default ContentController

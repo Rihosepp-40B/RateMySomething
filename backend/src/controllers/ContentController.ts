@@ -54,6 +54,24 @@ const ContentController = {
             )
         )
     },
+    async getById(req: express.Request, res: express.Response) {
+        const content = await ContentController.getContent(req, res)
+        if(!content) {
+            return
+        }
+        return res.status(200).send(content)
+    },
+    async getContent (req: express.Request, res: express.Response) {
+            let contentID: string = req.params.id as string
+            const content = await db.content.findByPk(contentID)
+            if (!content) {
+                res.status(404).send({
+                    error: `Content with this id does not exist: ${contentID}`
+                })
+                return null
+            }
+            return content
+        },
 }
 
 export default ContentController

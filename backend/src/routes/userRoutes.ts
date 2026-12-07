@@ -7,8 +7,8 @@ const router = express.Router();
 
 router.post("/", checkRequestBody, UserController.create)
 router.get("/", jwtAuth, UserController.getall)
-router.get("/:id", UserController.getById)
-router.put("/:id", UserController.modifyByID)
-router.delete("/:id",jwtAuth, UserController.deleteById)
+router.get("/:id", jwtAuth, UserController.getById)
+router.put("/:id", jwtAuth, UserController.modifyByID)
+router.delete("/:id", jwtAuth, UserController.deleteById)
 
 export default router

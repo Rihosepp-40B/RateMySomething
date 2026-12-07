@@ -6,8 +6,8 @@ import ContentController from "../controllers/ContentController.ts"
 const router = express.Router();
 
 router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, ContentController.create)
-router.get("/", (req, res, next) => {next()}, checkRequestBody, ContentController.getall)
-// router.get("/:id", ContentController.getById)
+router.get("/", (req, res, next) => {next()}, ContentController.getall)
+router.get("/:id", ContentController.getById)
 // router.put("/:id", ContentController.modifyByID)
 // router.delete("/:id",jwtAuth, ContentController.deleteById)
 

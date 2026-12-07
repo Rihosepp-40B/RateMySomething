@@ -3,8 +3,6 @@ import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {User} from "../models/User.ts"
-import { get } from "http"
-import { error } from "console"
 
 const UserController = {
     async create(req: express.Request, res: express.Response) {
@@ -56,18 +54,18 @@ const UserController = {
                         {return {id, UserName, UserStatus, EmailAddress}} 
                 )
             )
+            console.log("is admin")
         }
         else //kui on tavakasutaja
-        {console.log("is account")
+        {
+            console.log("is account")
             const users = [handler]
             return res.status(200).send(
             users.map(
                 ({id, UserName, UserStatus, EmailAddress}) =>
-                {return {id, UserName, UserStatus, EmailAddress}}
-            )
-        )
+                    {return {id, UserName, UserStatus, EmailAddress}}
+                ))
         }
-        console.log("no nothing returned at all")
 
     },
     async getById(req: express.Request, res: express.Response) {
@@ -80,20 +78,99 @@ const UserController = {
         const handler = await db.users.findByPk(res.locals.userId)
         if (handler?.UserStatus !== "admin" || !handler) {
             return res.status(403).send({error:"AccessDenied"})
+            console.log("--- nohandler")
         }
-        //tavakaustaja
-        if (handler?.UserStatus !== "admin") {
-            const user = await db.users.findByPk(res.locals.userId)
-            return res.status(200).send(user)
+        
+        const user = await UserController.getUser(req, res)
+        if(!user) {
+            return
         }
-        else // kui on admin või muu roll mitte user
-        {
-            const user = await UserController.getUser(req, res)
-            if(!user) {
-                return
+        return res.status(200).send(user)
+
+        // TODO: make it so user can only request their own id, with any id.
+        // //tavakasutaja
+        // if (handler?.UserStatus !== "admin") {
+        //     const user = await db.users.findByPk(res.locals.userId)
+        //     return res.status(200).send(user)
+        //     console.log("--- notadmin")
+        // }
+        // else //kui on admin või muu roll mitte user
+        //     console.log("--- isuser")
+        //     {
+        //     const user = await UsersController.getUser(req, res)
+        //     if(!user) {
+        //         return
+        //     }
+        //     return res.status(200).send(user)
+        // }  
+    },
+
+    async modifyByID(req: express.Request, res: express.Response) {
+        // kas küpsis on
+        if(req.params.id !== res.locals.userID) {
+            return res.status(403).send({error:"Acess Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        const requiredFields = ['UserName', 'EmailAddress', "Password", "PasswordConfirmation"]
+        const missingFields = requiredFields.filter(field => !req.body[field])
+
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Missing parameters, recheck input infot",
+                missing: missingFields
+            })
+        }
+
+        if (!req.params.id) {
+            return res.status(400).send({error:"No id provided."})
+        }
+
+        let userToBeModified
+        if (handler?.UserStatus === "admin") {
+            userToBeModified = await UserController.getUser(req, res) as User
+        }
+        else {
+            userToBeModified = await db.users.findByPk(res.locals.userId)
+        }
+
+        if(!req.body) {
+            return res.status(400).send({error:"No data supplied, user data left unchanged."})
+        }
+
+        const modifiedUser = {
+            UserName: req.body.UserName || userToBeModified!.UserName,
+            PasswordHASH: userToBeModified!.PasswordHASH,
+            EmailAddress: req.body.EmailAddress || userToBeModified!.EmailAddress,
+            SignUpDate: userToBeModified!.SignupDate,
+            UserStatus: userToBeModified!.UserStatus,
+            UserCollectionID: req.body.UserCollectionID || userToBeModified!.UserCollectionID,
+            UserCommentsIDs: req.body.UserCommentsIDs || userToBeModified!.UserCommentsIDs,
+            ReviewListID: req.body.ReviewListID || userToBeModified!.ReviewListID,
+            updatedAt: new Date()
+        }
+
+        if ((req.body.Password && handler?.UserStatus !== "admin") || req.params.id === res.locals.userId) {
+            if (req.body.Password !== req.body.PasswordConfirmation) {
+                return res.status(400).send({error:"Passwords do not match, please retype"})
             }
-            return res.status(200).send(user)
-        }        
+            else {
+                if(!req.body.Password) {
+                    modifiedUser.PasswordHASH = userToBeModified?.PasswordHASH as string
+                }
+                const newHASH = await Utilities.gimmePassword(req.body.Password)
+                modifiedUser.PasswordHASH = newHASH
+            }
+        } else {
+             return res.status(403).send({error:"Admin cannot modify a users password"})
+        }
+
+        await db.users.update(modifiedUser, {
+            where: {
+                id: req.params.id
+            }
+        })
+        return res.location(`${Utilities.getBaseURL(req)}/users/${userToBeModified}`)
+        .status(201).send(modifiedUser)
     },
 
     async getUser (req: express.Request, res: express.Response) {
@@ -106,7 +183,7 @@ const UserController = {
             return null
         }
         return user
-    }
+    },
 
 
 }

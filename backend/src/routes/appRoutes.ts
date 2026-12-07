@@ -1,6 +1,7 @@
 import express from "express"
 import authRoutes from "./authRoutes.ts"
 import usersRoutes from "./userRoutes.ts"
+import contentRoutes from "./contentRoutes.ts"
 
 export default (app: express.Application): void => {
     app.use(
@@ -10,4 +11,6 @@ export default (app: express.Application): void => {
     app.use("/authentication", (req, res, next) => {next();}, authRoutes);
 
     app.use("/users", (req, res, next) => {next()}, usersRoutes)
+
+    app.use("/content", (req, res, next) => {next()}, contentRoutes)
 }

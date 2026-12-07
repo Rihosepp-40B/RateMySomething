@@ -1,0 +1,50 @@
+import * as express from "express"
+import {db} from "../db.ts"
+import Utilities from "./Utilities.ts"
+import {v7 as uuidv7} from "uuid"
+import {Content} from "../models/Content.ts"
+
+const ContentController = {
+    async create(req: express.Request, res: express.Response) {
+        //Must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        //Check content
+        const requiredFields = ['Title', 'ImageFile', 'Category']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error: "Missing parameters, please review data",
+                missing: missingFields
+            })
+        }
+
+        const newContent = {
+            id: uuidv7(),
+            Title: req.body.Title,
+            ImageFile: req.body.ImageFile,
+            Category: req.body.Category,
+            //Image pildi db'sse tuleb teha eraldi controller või muuta ERD, et pildi data otse db'sse
+            ImageId: req.body.ImageId!,
+            TotalRatingScore: 0,
+            RateCounter: 0,
+            createdAt: new Date(),
+            modifiedAt: new Date()
+        }
+
+        const createdContent = await db.content.create(newContent)
+
+        return res
+        .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
+        .send({"OK":"OK"})
+        .status(201);
+    }
+}
+
+export default ContentController

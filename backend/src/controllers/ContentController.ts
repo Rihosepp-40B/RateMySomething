@@ -3,6 +3,7 @@ import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {Content} from "../models/Content.ts"
+import { where } from "sequelize"
 
 const ContentController = {
     async create(req: express.Request, res: express.Response) {
@@ -61,6 +62,45 @@ const ContentController = {
         }
         return res.status(200).send(content)
     },
+
+    async modifyByID(req: express.Request, res: express.Response) {
+        // must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        const requiredFields = ['Title', 'ImageFile', 'Category']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Missing parameters, recheck input data",
+                missing: missingFields
+            })
+        }
+
+        const contentToBeModified = await ContentController.getContent(req, res)
+        if (!contentToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+        const modifiedContent = {
+            Title: req.body.Title || contentToBeModified.Title,
+            //Pildi muutmine võibolla peab muutma kuidas käib
+            ImageFile: req.body.ImageFile || contentToBeModified.ImageFile,
+            Category: req.body.Category || contentToBeModified.Category
+        }
+
+        await db.content.update(modifiedContent, {where: {id: req.params.id}})
+
+        return res.location(`${Utilities.getBaseURL(req)}/movies/${contentToBeModified}`)
+        .status(201)
+        .send(modifiedContent)
+    },
+
     async getContent (req: express.Request, res: express.Response) {
             let contentID: string = req.params.id as string
             const content = await db.content.findByPk(contentID)

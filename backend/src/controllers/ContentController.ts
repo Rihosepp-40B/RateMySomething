@@ -4,6 +4,7 @@ import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {Content} from "../models/Content.ts"
 import { where } from "sequelize"
+import { error } from "node:console"
 
 const ContentController = {
     async create(req: express.Request, res: express.Response) {
@@ -99,6 +100,28 @@ const ContentController = {
         return res.location(`${Utilities.getBaseURL(req)}/movies/${contentToBeModified}`)
         .status(201)
         .send(modifiedContent)
+    },
+
+    async deleteById(req: express.Request, res: express.Response) {
+        // must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        if (req.params.id) {
+            return res.status(400).send({error:"No id provided."})
+        }
+
+        const contentToBeDeleted = await ContentController.getContent(req, res)
+        if (!contentToBeDeleted) {
+            return;
+        }
+        await contentToBeDeleted.destroy();
+        return res.status(204).send({error:"No content"})
     },
 
     async getContent (req: express.Request, res: express.Response) {

@@ -44,10 +44,10 @@ export default function initContentModel(sequelize: Sequelize) {
                 allowNull: false
             },
             TotalRatingScore: {
-                type: DataTypes.NUMBER,
+                type: DataTypes.INTEGER,
             },
             RateCounter: {
-                type: DataTypes.NUMBER,
+                type: DataTypes.INTEGER,
             },
             createdAt: DataTypes.DATE,
             modifiedAt: DataTypes.DATE,

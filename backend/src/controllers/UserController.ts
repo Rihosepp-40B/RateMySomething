@@ -71,13 +71,13 @@ const UserController = {
     async getById(req: express.Request, res: express.Response) {
         //kas on küpsis olemas
         if (!res.locals.userId) {
-            return res.status(403).send({error:"Access Denied"})
+            return res.status(403).send({error:"Access Denied"}),
             console.log("--- nocookie")
         }
         //Kes teeb päringu
         const handler = await db.users.findByPk(res.locals.userId)
         if (handler?.UserStatus !== "admin" || !handler) {
-            return res.status(403).send({error:"AccessDenied"})
+            return res.status(403).send({error:"Access Denied"}),
             console.log("--- nohandler")
         }
         
@@ -107,8 +107,9 @@ const UserController = {
 
     async modifyByID(req: express.Request, res: express.Response) {
         // kas küpsis on
-        if(req.params.id !== res.locals.userID) {
-            return res.status(403).send({error:"Acess Denied"})
+        if(req.params.id !== res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"}),
+            console.log("--- nocookie")
         }
         const handler = await db.users.findByPk(res.locals.userId)
         const requiredFields = ['UserName', 'EmailAddress', "Password", "PasswordConfirmation"]
@@ -207,8 +208,6 @@ const UserController = {
         return user
     },
     
-
-
 }
 
 export default UserController

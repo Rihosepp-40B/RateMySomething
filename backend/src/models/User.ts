@@ -17,7 +17,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
 
     //Süsteemi väljad, tekivad automaatselt
     declare createdAt: CreationOptional<Date>
-    declare modifiedAt: CreationOptional<Date>
+    declare updatedAt: CreationOptional<Date>
 }
 
 export default function initUserModel(sequelize: Sequelize) {
@@ -60,7 +60,7 @@ export default function initUserModel(sequelize: Sequelize) {
             allowNull: true
         },
         createdAt: DataTypes.DATE,
-        modifiedAt: DataTypes.DATE,
+        updatedAt: DataTypes.DATE,
     },
     {
         sequelize,

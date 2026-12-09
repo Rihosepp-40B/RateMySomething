@@ -16,7 +16,7 @@ export class Content extends Model<InferAttributes<Content>,InferCreationAttribu
 
     //dbHas
     declare createdAt: CreationOptional<Date>;
-    declare modifiedAt: CreationOptional<Date>;
+    declare updatedAt: CreationOptional<Date>;
 }
 
 
@@ -50,7 +50,7 @@ export default function initContentModel(sequelize: Sequelize) {
                 type: DataTypes.INTEGER,
             },
             createdAt: DataTypes.DATE,
-            modifiedAt: DataTypes.DATE,
+            updatedAt: DataTypes.DATE,
         },
         {
             sequelize,

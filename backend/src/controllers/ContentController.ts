@@ -37,7 +37,7 @@ const ContentController = {
             TotalRatingScore: 0,
             RateCounter: 0,
             createdAt: new Date(),
-            modifiedAt: new Date()
+            updatedAt: new Date()
         }
 
         const createdContent = await db.content.create(newContent)

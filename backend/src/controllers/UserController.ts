@@ -6,7 +6,7 @@ import {User} from "../models/User.ts"
 
 const UserController = {
     async create(req: express.Request, res: express.Response) {
-        const requiredFields = ['UserName', 'EmailAddress', 'Password', 'PasswordConfirmation']
+        const requiredFields = ['UserName', 'EmailAddress', 'DateOfBirth', 'Password', 'PasswordConfirmation']
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400)
@@ -29,6 +29,7 @@ const UserController = {
             id: uuidv7(),
             UserName: req.body.UserName,
             EmailAddress: req.body.EmailAddress,
+            DateOfBirth: req.body.DateOfBirth,
             UserStatus: "unverified",
             PasswordHASH: passwordHASH
         })
@@ -142,11 +143,9 @@ const UserController = {
             UserName: req.body.UserName || userToBeModified!.UserName,
             PasswordHASH: userToBeModified!.PasswordHASH,
             EmailAddress: req.body.EmailAddress || userToBeModified!.EmailAddress,
+            DateOfBirth: req.body.DateOfBirth|| userToBeModified!.DateOfBirth,
             SignUpDate: userToBeModified!.SignupDate,
             UserStatus: userToBeModified!.UserStatus,
-            UserCollectionID: req.body.UserCollectionID || userToBeModified!.UserCollectionID,
-            UserCommentsIDs: req.body.UserCommentsIDs || userToBeModified!.UserCommentsIDs,
-            ReviewListID: req.body.ReviewListID || userToBeModified!.ReviewListID,
             updatedAt: new Date()
         }
 

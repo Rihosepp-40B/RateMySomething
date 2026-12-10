@@ -12,5 +12,5 @@ export default (app: express.Application): void => {
 
     app.use("/users", (req, res, next) => {next()}, usersRoutes)
 
-    app.use("/content", (req, res, next) => {next()}, contentRoutes)
+    app.use("/contents", (req, res, next) => {next()}, contentRoutes)
 }

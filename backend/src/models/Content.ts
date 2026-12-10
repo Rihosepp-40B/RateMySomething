@@ -5,12 +5,12 @@ export class Content extends Model<InferAttributes<Content>,InferCreationAttribu
 
     //Must have
     declare Title: string;
-    declare ImageFile: string;
-    declare Category: string
+    declare ImageData: Buffer;
 
     //Can have
     declare id: CreationOptional<string>;
-    declare ImageId: CreationOptional<string>
+    declare UserID: CreationOptional<string>
+    declare CategoryID: CreationOptional<string>
     declare TotalRatingScore: CreationOptional<number>;
     declare RateCounter: CreationOptional<number>;
 
@@ -28,20 +28,32 @@ export default function initContentModel(sequelize: Sequelize) {
                 defaultValue: UUIDV4,
                 primaryKey: true
             },
+            UserID: {
+                type: DataTypes.UUID,
+                allowNull: false,
+                references: {
+                    model: 'Users',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'CASCADE',
+            },
             Title: {
                 type: DataTypes.STRING,
                 allowNull: false
             },
-            ImageId: {
-                type: DataTypes.STRING,
+            CategoryID: {
+                type: DataTypes.UUID,
+                allowNull: true,
+                // references: {
+                //     model: 'category',
+                //     key: 'id'
+                // },
+                // onUpdate: 'CASCADE',
+                // onDelete: 'SET NULL',
             },
-            ImageFile: {
-                type: DataTypes.STRING,
-                allowNull: false
-            },
-            Category: {
-                type: DataTypes.STRING,
-                allowNull: false
+            ImageData: {
+                type: DataTypes.BLOB,
             },
             TotalRatingScore: {
                 type: DataTypes.INTEGER,

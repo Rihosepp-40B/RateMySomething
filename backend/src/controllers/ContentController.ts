@@ -3,8 +3,6 @@ import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {Content} from "../models/Content.ts"
-import { where } from "sequelize"
-import { error } from "node:console"
 
 const ContentController = {
     async create(req: express.Request, res: express.Response) {
@@ -18,7 +16,7 @@ const ContentController = {
         }
 
         //Check content
-        const requiredFields = ['Title', 'ImageFile', 'Category']
+        const requiredFields = ['Title', 'ImageData', 'CategoryID']
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400).send({
@@ -29,11 +27,10 @@ const ContentController = {
 
         const newContent = {
             id: uuidv7(),
+            UserID: res.locals.userId,
             Title: req.body.Title,
-            ImageFile: req.body.ImageFile,
-            Category: req.body.Category,
-            //Image pildi db'sse tuleb teha eraldi controller või muuta ERD, et pildi data otse db'sse
-            ImageId: req.body.ImageId!,
+            ImageData: req.body.ImageData,
+            CategoryID: req.body.CategoryID,
             TotalRatingScore: 0,
             RateCounter: 0,
             createdAt: new Date(),
@@ -51,8 +48,8 @@ const ContentController = {
         const content = await db.content.findAll();
         return res.status(200).send(
             content.map(
-                ({id, Title, ImageId, TotalRatingScore, RateCounter}) =>
-                {return {id, Title, ImageId, TotalRatingScore, RateCounter}}
+                ({id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}) =>
+                {return {id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}}
             )
         )
     },
@@ -74,7 +71,7 @@ const ContentController = {
             return res.status(403).send({error: "Access Denied, missing credentials"})
         }
 
-        const requiredFields = ['Title', 'ImageFile', 'Category']
+        const requiredFields = ['Title', 'ImageData', 'CategoryID']
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400).send({
@@ -91,8 +88,8 @@ const ContentController = {
         const modifiedContent = {
             Title: req.body.Title || contentToBeModified.Title,
             //Pildi muutmine võibolla peab muutma kuidas käib
-            ImageFile: req.body.ImageFile || contentToBeModified.ImageFile,
-            Category: req.body.Category || contentToBeModified.Category
+            ImageData: req.body.ImageData || contentToBeModified.ImageData,
+            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID
         }
 
         await db.content.update(modifiedContent, {where: {id: req.params.id}})
@@ -112,7 +109,7 @@ const ContentController = {
             return res.status(403).send({error: "Access Denied, missing credentials"})
         }
 
-        if (req.params.id) {
+        if (!req.params.id) {
             return res.status(400).send({error:"No id provided."})
         }
 

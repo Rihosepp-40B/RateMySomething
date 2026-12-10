@@ -41,6 +41,32 @@ const ReportController = {
         .send({"OK":"OK"})
         .status(201);
     },
+
+    async getall(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus === "admin") {
+            console.log("is admin")
+            const reports = await db.report.findAll();
+            return res.status(200).send(
+                reports.map(
+                    ({id, Description, ReportStatus}) =>
+                        {return {id, Description, ReportStatus}} 
+                )
+            )
+        } else {
+            console.log("not admin")
+            return res.status(403).send({error:"Access denied!"})
+        }
+    }
 }
 
 export default ReportController

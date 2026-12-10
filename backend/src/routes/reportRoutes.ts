@@ -5,7 +5,7 @@ import ReportController from "../controllers/ReportController.ts"
 
 const router = express.Router();
 
-// router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, ReportController.create)
+router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, ReportController.create)
 // router.get("/", (req, res, next) => {next()}, ReportController.getall)
 // router.get("/:id", ReportController.getById)
 // router.put("/:id", jwtAuth, ReportController.modifyByID)

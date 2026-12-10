@@ -92,6 +92,46 @@ const ReportController = {
         }
     },
 
+    async modifyByID(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied"})
+        }
+
+        const requiredFields = ['ReportStatus']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Missing parameters, recheck input data",
+                missing: missingFields
+            })
+        }
+
+        const reportToBeModified = await ReportController.getReport(req, res)
+        if (!reportToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+        const modifiedReport = {
+            ReportStatus: req.body.ReportStatus || reportToBeModified.ReportStatus
+        }
+
+        await db.reports.update(modifiedReport, {where: {id: req.params.id}})
+
+         return res.location(`${Utilities.getBaseURL(req)}/reports/${reportToBeModified}`)
+        .status(201)
+        .send(modifiedReport)
+    },
+
     async getReport(req: express.Request, res: express.Response) {
         let reportID: string = req.params.id as string
         const report = await db.reports.findByPk(reportID)

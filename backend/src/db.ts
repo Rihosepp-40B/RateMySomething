@@ -41,7 +41,7 @@ const db =
     //(modelobj)
     users: _User,
     content: _Content,
-    report: _Report
+    reports: _Report
 }
 
 const sync = async(): Promise<void> =>

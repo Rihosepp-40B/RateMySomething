@@ -35,7 +35,7 @@ const ReportController = {
             updatedAt: new Date()
         }
 
-        const createdReport = await db.report.create(newReport)
+        const createdReport = await db.reports.create(newReport)
 
         return res.location(`${Utilities.getBaseURL(req)}/reports/${createdReport.id}`)
         .send({"OK":"OK"})
@@ -55,7 +55,7 @@ const ReportController = {
         }
         if (handler?.UserStatus === "admin") {
             console.log("is admin")
-            const reports = await db.report.findAll();
+            const reports = await db.reports.findAll();
             return res.status(200).send(
                 reports.map(
                     ({id, Description, ReportStatus}) =>
@@ -66,7 +66,7 @@ const ReportController = {
             console.log("not admin")
             return res.status(403).send({error:"Access denied!"})
         }
-    }
+    },
 }
 
 export default ReportController

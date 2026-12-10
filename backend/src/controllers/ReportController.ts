@@ -67,6 +67,42 @@ const ReportController = {
             return res.status(403).send({error:"Access denied!"})
         }
     },
+
+    async getById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus === "admin") {
+            console.log("is admin")
+            const report = await ReportController.getReport(req, res)
+            if(!report) {
+                return
+            }
+            return res.status(200).send(report)
+        } else {
+            console.log("not admin")
+            return res.status(403).send({error:"Access denied!"})
+        }
+    },
+
+    async getReport(req: express.Request, res: express.Response) {
+        let reportID: string = req.params.id as string
+        const report = await db.reports.findByPk(reportID)
+        if(!report) {
+            res.status(404).send({
+                error: `Report with this ID does not exist: ${reportID}`
+            })
+            return null
+        }
+        return report
+    },
 }
 
 export default ReportController

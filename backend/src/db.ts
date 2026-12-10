@@ -40,7 +40,7 @@ const db =
     Sequelize, sequelize,
     //(modelobj)
     users: _User,
-    content: _Content,
+    contents: _Content,
     reports: _Report
 }
 

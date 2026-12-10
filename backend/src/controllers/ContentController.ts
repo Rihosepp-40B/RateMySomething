@@ -37,7 +37,7 @@ const ContentController = {
             updatedAt: new Date()
         }
 
-        const createdContent = await db.content.create(newContent)
+        const createdContent = await db.contents.create(newContent)
 
         return res
         .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
@@ -45,7 +45,7 @@ const ContentController = {
         .status(201);
     },
     async getall(req: express.Request, res: express.Response) {
-        const content = await db.content.findAll();
+        const content = await db.contents.findAll();
         return res.status(200).send(
             content.map(
                 ({id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}) =>
@@ -92,9 +92,9 @@ const ContentController = {
             CategoryID: req.body.CategoryID || contentToBeModified.CategoryID
         }
 
-        await db.content.update(modifiedContent, {where: {id: req.params.id}})
+        await db.contents.update(modifiedContent, {where: {id: req.params.id}})
 
-        return res.location(`${Utilities.getBaseURL(req)}/movies/${contentToBeModified}`)
+        return res.location(`${Utilities.getBaseURL(req)}/contents/${contentToBeModified}`)
         .status(201)
         .send(modifiedContent)
     },
@@ -123,7 +123,7 @@ const ContentController = {
 
     async getContent (req: express.Request, res: express.Response) {
             let contentID: string = req.params.id as string
-            const content = await db.content.findByPk(contentID)
+            const content = await db.contents.findByPk(contentID)
             if (!content) {
                 res.status(404).send({
                     error: `Content with this id does not exist: ${contentID}`

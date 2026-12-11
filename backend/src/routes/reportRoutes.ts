@@ -9,6 +9,6 @@ router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, Report
 router.get("/", jwtAuth, ReportController.getall)
 router.get("/:id", jwtAuth, ReportController.getById)
 router.put("/:id", jwtAuth, ReportController.modifyByID)
-// router.delete("/:id",jwtAuth, ReportController.deleteById)
+router.delete("/:id",jwtAuth, ReportController.deleteById)
 
 export default router

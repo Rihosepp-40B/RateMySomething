@@ -132,6 +132,29 @@ const ReportController = {
         .send(modifiedReport)
     },
 
+    async deleteById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied"})
+        }
+
+        const reportToBeDeleted = await ReportController.getReport(req, res)
+        if (!reportToBeDeleted) {
+            return;
+        }
+        await reportToBeDeleted.destroy();
+        return res.status(204).send({error: `No content`})
+    },
+
     async getReport(req: express.Request, res: express.Response) {
         let reportID: string = req.params.id as string
         const report = await db.reports.findByPk(reportID)

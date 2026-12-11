@@ -71,7 +71,7 @@ const ContentController = {
             return res.status(403).send({error: "Access Denied, missing credentials"})
         }
 
-        const requiredFields = ['Title', 'ImageData', 'CategoryID']
+        const requiredFields = ['Title', 'CategoryID']
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400).send({
@@ -85,11 +85,18 @@ const ContentController = {
             return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
         }
 
+        const addedRating = req.body.TotalRatingScore
+        let addedCounter = 0
+        if (addedRating > 0) {
+            addedCounter = 1
+        }
+
         const modifiedContent = {
             Title: req.body.Title || contentToBeModified.Title,
-            //Pildi muutmine võibolla peab muutma kuidas käib
             ImageData: req.body.ImageData || contentToBeModified.ImageData,
-            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID
+            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID,
+            TotalRatingScore: contentToBeModified.TotalRatingScore + addedRating,
+            RateCounter: contentToBeModified.RateCounter + addedCounter
         }
 
         await db.contents.update(modifiedContent, {where: {id: req.params.id}})

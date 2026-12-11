@@ -122,7 +122,13 @@ const ReportController = {
         }
 
         const modifiedReport = {
-            ReportStatus: req.body.ReportStatus || reportToBeModified.ReportStatus
+            id: reportToBeModified.id,
+            UserID: reportToBeModified.UserID,
+            ContentID: reportToBeModified.ContentID,
+            CommentID: reportToBeModified.CommentID,
+            Description: reportToBeModified.Description,
+            ReportStatus: req.body.ReportStatus || reportToBeModified.ReportStatus,
+            updatedAt: new Date()
         }
 
         await db.reports.update(modifiedReport, {where: {id: req.params.id}})

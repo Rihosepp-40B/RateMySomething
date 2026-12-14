@@ -40,7 +40,19 @@ const CommentController = {
         .location(`${Utilities.getBaseURL(req)}/comment/${createdComment.id}`)
         .send({"OK":"OK"})
         .status(201);
-    }
+    },
+
+    async getall(req: express.Request, res: express.Response) {  
+        const comments = await db.comments.findAll();
+        return res.status(200).send(
+            comments.map(
+                ({id, ContentID, Comment}) =>
+                    {return {id, ContentID, Comment}} 
+            ))
+               
+    },
+
+    
 }
 
 export default CommentController

@@ -1,0 +1,32 @@
+{
+  "name": "ratemysomehting",
+  "version": "1.0.0",
+  "description": "https://github.com/users/kerly1000/projects/1/views/1?system_template=kanban",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "npm run build --workspaces --if-present",
+    "start": "",
+    "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm run dev\" "
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rihosepp-40B/RateMySomething.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "bugs": {
+    "url": "https://github.com/Rihosepp-40B/RateMySomething/issues"
+  },
+  "homepage": "https://github.com/Rihosepp-40B/RateMySomething#readme",
+  "dependencies": {
+    "concurrently": "^10.1.0",
+    "nodemon": "^3.1.14"
+  }
+}

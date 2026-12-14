@@ -48,12 +48,12 @@ export default function initReportModel(sequelize: Sequelize) {
         CommentID: {
             type: DataTypes.UUID,
             allowNull: true,
-            // references: {
-            //     model: 'Comments',
-            //     key: 'id'
-            // },
-            // onUpdate: 'CASCADE',
-            // onDelete: 'CASCADE',
+            references: {
+                model: 'Comments',
+                key: 'id'
+            },
+            onUpdate: 'CASCADE',
+            onDelete: 'CASCADE',
         },
         Description: {
             type: DataTypes.STRING,

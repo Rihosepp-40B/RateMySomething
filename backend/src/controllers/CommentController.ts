@@ -52,6 +52,42 @@ const CommentController = {
                
     },
 
+    async getById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus === "admin") {
+            console.log("is admin")
+            const comment = await CommentController.getComment(req, res)
+            if(!comment) {
+                return
+            }
+            return res.status(200).send(comment)
+        } else {
+            console.log("not admin")
+            return res.status(403).send({error:"Access denied!"})
+        }
+    },
+
+
+    async getComment(req: express.Request, res: express.Response) {
+        let commentID: string = req.params.id as string
+        const comment = await db.reports.findByPk(commentID)
+        if(!comment) {
+            res.status(404).send({
+                error: `Report with this ID does not exist: ${commentID}`
+            })
+            return null
+        }
+        return comment
+    },
     
 }
 

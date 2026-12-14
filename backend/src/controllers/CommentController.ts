@@ -76,18 +76,65 @@ const CommentController = {
         }
     },
 
+    async modifyByID(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be comment creator
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+
+        const commentToBeModified = await CommentController.getComment(req, res)
+        if (!commentToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+
+
+        if (handler?.id !== commentToBeModified.UserID) {
+            return res.status(403).send({error: "Access Denied"})
+        }
+
+        const requiredFields = ['Comment']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Comment field can not be empty",
+                missing: missingFields
+            })
+        }
+
+        const modifiedComment = {
+            id: commentToBeModified.id,
+            UserID: commentToBeModified.UserID,
+            ContentID: commentToBeModified.ContentID,
+            Comment: commentToBeModified.Comment,
+                        
+            updatedAt: new Date()
+        }
+
+        await db.comments.update(modifiedComment, {where: {id: req.params.id}})
+
+         return res.location(`${Utilities.getBaseURL(req)}/comments/${commentToBeModified}`)
+        .status(201)
+        .send(modifiedComment)
+    },    
 
     async getComment(req: express.Request, res: express.Response) {
         let commentID: string = req.params.id as string
-        const comment = await db.reports.findByPk(commentID)
+        const comment = await db.comments.findByPk(commentID)
         if(!comment) {
             res.status(404).send({
-                error: `Report with this ID does not exist: ${commentID}`
+                error: `Comment with this ID does not exist: ${commentID}`
             })
             return null
         }
         return comment
-    },
+    }
     
 }
 

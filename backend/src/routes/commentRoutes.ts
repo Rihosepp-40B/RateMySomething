@@ -5,7 +5,7 @@ import CommentController from "../controllers/CommentController.ts"
 
 const router = express.Router();
 
-// router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, CommentController.create)
+router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, CommentController.create)
 // router.get("/", (req, res, next) => {next()}, CommentController.getall)
 // router.get("/:id", CommentController.getById)
 // router.put("/:id", jwtAuth, CommentController.modifyByID)

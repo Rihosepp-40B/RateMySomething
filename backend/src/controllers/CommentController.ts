@@ -139,8 +139,10 @@ const CommentController = {
         if (!commentToBeDeleted) {
             return;
         }
-        if (handler?.UserStatus !== "admin" || handler?.id !== commentToBeDeleted?.UserID) {
-            return res.status(403).send({error: "Access Denied"})
+        if (handler?.UserStatus !== "admin") {
+            if (handler.id !== commentToBeDeleted?.UserID) {
+                return res.status(403).send({error: "Access Denied"})
+            }            
         }
 
         

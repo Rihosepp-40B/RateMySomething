@@ -112,7 +112,7 @@ const CommentController = {
             id: commentToBeModified.id,
             UserID: commentToBeModified.UserID,
             ContentID: commentToBeModified.ContentID,
-            Comment: commentToBeModified.Comment,
+            Comment: req.body.Comment,
                         
             updatedAt: new Date()
         }

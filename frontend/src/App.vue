@@ -47,17 +47,17 @@
             <li role="menuitem" aria-disabled><a href="#menubar">Exit</a></li>
           </ul>
         </li>
-        <li role="menuitem" tabindex="0" aria-haspopup="true" aria-disabled>
-          Edit
+        <li role="menuitem" tabindex="0" aria-haspopup="true" >
+          Content
           <ul role="menu">
-            <li role="menuitem"><a href="#menubar">Undo</a></li>
-            <li role="menuitem"><a href="#menubar">Copy</a></li>
-            <li role="menuitem"><a href="#menubar">Cut</a></li>
+            <li role="menuitem"><a href="#menubar">Content list</a></li>
+            <li role="menuitem"><a href="#menubar">Add Content</a></li>
+            <!-- <li role="menuitem"><a href="#menubar">Cut</a></li>
             <li role="menuitem" class="has-divider"><a href="#menubar">Paste</a></li>
             <li role="menuitem"><a href="#menubar">Delete</a></li>
             <li role="menuitem"><a href="#menubar">Find...</a></li>
             <li role="menuitem"><a href="#menubar">Replace...</a></li>
-            <li role="menuitem"><a href="#menubar">Go to...</a></li>
+            <li role="menuitem"><a href="#menubar">Go to...</a></li> -->
           </ul>
         </li>
         <li role="menuitem" tabindex="0" aria-haspopup="true" aria-disabled>
@@ -81,7 +81,7 @@
           </ul>
         </li>
       </ul>
-      <nav class="?">
+      <!-- <nav class="?">
         <a>RateMySomething</a>
         <div>
           <RouterLink class="?" to="/users">Users</RouterLink>
@@ -94,7 +94,7 @@
           <button type="button" @click="logout">Log out</button>
         </div>  
 
-      </nav>
+      </nav> -->
     </header>
 
     <main>

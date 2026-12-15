@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import RegisterView from "@/views/RegisterView.vue"
 import LoginView from '@/views/LoginView.vue'
+import ContentsView from "@/views/ContentView.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -8,7 +9,7 @@ const router = createRouter({
     {
       //esimene router mida laetakse indexis, vaikeväärtusena
       path: "/",
-      redirect: "/users"
+      redirect: "/contents"
     },
     {
       path: "/register",
@@ -18,6 +19,10 @@ const router = createRouter({
       path: "/login",
       name: "login",
       component: LoginView
+    },{
+      path: "/contents",
+      name: "contents",
+      component: ContentsView
     }
   ],
 })

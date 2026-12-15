@@ -55,9 +55,9 @@ const handleLogin = async () => {
                     </div>
                     <div class="group" style="width: 400px">
                         <label for="Password">Password:</label><br/>
-                        <input id="Password" type="text" v-model="password" required/><br/><br/>
+                        <input id="Password" type="password" v-model="password" required/><br/><br/>
                     </div>
-
+            <p v-if="error" style="color: red; font-weight: bold;">{{ error }}</p>
             <button type="submit" :disabled="saving">{{ saving ? "Logging in, ples hold" : "Log In" }}</button>
                 </form>
             </div>

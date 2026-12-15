@@ -1,5 +1,5 @@
 import {ref} from "vue"
-import type {UserSummary} from '../types/User'
+import type {UserSummary} from '@/types/User'
 
 const API_URL = import.meta.env.VITE_BACKEND_URL
 

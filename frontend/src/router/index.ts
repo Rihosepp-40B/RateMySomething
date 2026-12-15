@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import RegisterView from "@/views/RegisterView.vue"
 import LoginView from '@/views/LoginView.vue'
-import ContentsView from "@/views/ContentView.vue"
+import ContentsView from "@/views/ContentsView.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

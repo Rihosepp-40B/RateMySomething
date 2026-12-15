@@ -78,11 +78,11 @@ async function register() {
                     </div>
                     <div class="group" style="width: 400px">
                         <label for="Password">Input new password:</label><br/>
-                        <input id="Password" type="text" v-model="form.Password" required/><br/><br/>
+                        <input id="Password" type="password" v-model="form.Password" required/><br/><br/>
                     </div>
                     <div class="group" style="width: 400px">
                         <label for="PasswordConfirmation">Confirm password:</label><br/>
-                        <input id="PasswordConfirmation" type="text" v-model="form.PasswordConfirmation" 
+                        <input id="PasswordConfirmation" type="password" v-model="form.PasswordConfirmation" 
                     required/><br/><br/></div>
                     <button type="submit" :disabled="saving">{{ saving ? "Registering user, please hold":"Register" }}</button><br/><br/>
                 </form>

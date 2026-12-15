@@ -1,7 +1,11 @@
 import { Sequelize, DataTypes } from "sequelize";
 
 //modelpaths
-import UserModel from "./models/User.ts"
+import UserModel from "./models/User.ts";
+import ContentModel from "./models/Content.ts";
+import ReportModel from "./models/Report.ts";
+import { report } from "node:process";
+import CommentModel from "./models/Comment.ts";
 
 const sequelize = new Sequelize(
     process.env.DB_NAME!,
@@ -28,13 +32,19 @@ const connect = async (): Promise<void> =>
 
 //mudeli registratsioon
 const _User = UserModel(sequelize)
+const _Content = ContentModel(sequelize)
+const _Report = ReportModel(sequelize)
+const _Comment = CommentModel(sequelize)
 
 //andmebaasi instants ja seotused
 const db =
 {
     Sequelize, sequelize,
     //(modelobj)
-    users: _User
+    users: _User,
+    contents: _Content,
+    reports: _Report,
+    comments: _Comment
 }
 
 const sync = async(): Promise<void> =>

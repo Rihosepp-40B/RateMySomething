@@ -16,4 +16,6 @@ Kerly Ritsu ja Riho Sepp
   ```npm run dev```
 
 # ERD
-<img width="756" height="652" alt="image" src="https://github.com/user-attachments/assets/dd967c36-fbd3-4a22-ba7e-eeea43b01a5c" />
+<img width="792" height="722" alt="image" src="https://github.com/user-attachments/assets/45ab86fc-bda1-4550-9473-6b948377652a" />
+
+

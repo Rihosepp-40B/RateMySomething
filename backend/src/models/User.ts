@@ -6,18 +6,16 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     declare UserName: string;
     declare PasswordHASH: string;
     declare EmailAddress: string;
+    declare DateOfBirth: string;
 
     // can have (võivad olla, aga ei pea)
     declare id: CreationOptional<string>
     declare SignupDate: CreationOptional<string>
     declare UserStatus: CreationOptional<string>
-    declare UserCollectionID: CreationOptional<string | null>
-    declare ReviewListID: CreationOptional<string | null>
-    declare UserCommentsIDs: CreationOptional<string | null>
 
     //Süsteemi väljad, tekivad automaatselt
     declare createdAt: CreationOptional<Date>
-    declare modifiedAt: CreationOptional<Date>
+    declare updatedAt: CreationOptional<Date>
 }
 
 export default function initUserModel(sequelize: Sequelize) {
@@ -35,6 +33,10 @@ export default function initUserModel(sequelize: Sequelize) {
             type: DataTypes.STRING,
             allowNull: false
         },
+        DateOfBirth: {
+            type: DataTypes.DATEONLY,
+            defaultValue: DataTypes.NOW
+        },
         SignupDate: {
             type: DataTypes.DATEONLY,
             defaultValue: DataTypes.NOW
@@ -43,24 +45,12 @@ export default function initUserModel(sequelize: Sequelize) {
             type: DataTypes.STRING,
             defaultValue: "unverified"
         },
-        UserCollectionID: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
-        ReviewListID: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
         EmailAddress: {
             type: DataTypes.STRING,
             allowNull: false
         },
-        UserCommentsIDs: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
         createdAt: DataTypes.DATE,
-        modifiedAt: DataTypes.DATE,
+        updatedAt: DataTypes.DATE,
     },
     {
         sequelize,

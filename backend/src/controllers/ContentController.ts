@@ -1,0 +1,144 @@
+import * as express from "express"
+import {db} from "../db.ts"
+import Utilities from "./Utilities.ts"
+import {v7 as uuidv7} from "uuid"
+import {Content} from "../models/Content.ts"
+
+const ContentController = {
+    async create(req: express.Request, res: express.Response) {
+        //Must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        //Check content
+        const requiredFields = ['Title', 'ImageData', 'CategoryID']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error: "Missing parameters, please review data",
+                missing: missingFields
+            })
+        }
+
+        const newContent = {
+            id: uuidv7(),
+            UserID: res.locals.userId,
+            Title: req.body.Title,
+            ImageData: req.body.ImageData,
+            CategoryID: req.body.CategoryID,
+            TotalRatingScore: 0,
+            RateCounter: 0,
+            createdAt: new Date(),
+            updatedAt: new Date()
+        }
+
+        const createdContent = await db.contents.create(newContent)
+
+        return res
+        .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
+        .send({"OK":"OK"})
+        .status(201);
+    },
+    async getall(req: express.Request, res: express.Response) {
+        const content = await db.contents.findAll();
+        return res.status(200).send(
+            content.map(
+                ({id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}) =>
+                {return {id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}}
+            )
+        )
+    },
+    async getById(req: express.Request, res: express.Response) {
+        const content = await ContentController.getContent(req, res)
+        if(!content) {
+            return
+        }
+        return res.status(200).send(content)
+    },
+
+    async modifyByID(req: express.Request, res: express.Response) {
+        // must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        const requiredFields = ['Title', 'CategoryID']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Missing parameters, recheck input data",
+                missing: missingFields
+            })
+        }
+
+        const contentToBeModified = await ContentController.getContent(req, res)
+        if (!contentToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+        const addedRating = req.body.TotalRatingScore
+        let addedCounter = 0
+        if (addedRating > 0) {
+            addedCounter = 1
+        }
+
+        const modifiedContent = {
+            Title: req.body.Title || contentToBeModified.Title,
+            ImageData: req.body.ImageData || contentToBeModified.ImageData,
+            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID,
+            TotalRatingScore: contentToBeModified.TotalRatingScore + addedRating,
+            RateCounter: contentToBeModified.RateCounter + addedCounter
+        }
+
+        await db.contents.update(modifiedContent, {where: {id: req.params.id}})
+
+        return res.location(`${Utilities.getBaseURL(req)}/contents/${contentToBeModified}`)
+        .status(201)
+        .send(modifiedContent)
+    },
+
+    async deleteById(req: express.Request, res: express.Response) {
+        // must be admin
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied, missing credentials"})
+        }
+
+        if (!req.params.id) {
+            return res.status(400).send({error:"No id provided."})
+        }
+
+        const contentToBeDeleted = await ContentController.getContent(req, res)
+        if (!contentToBeDeleted) {
+            return;
+        }
+        await contentToBeDeleted.destroy();
+        return res.status(204).send({error:"No content"})
+    },
+
+    async getContent (req: express.Request, res: express.Response) {
+            let contentID: string = req.params.id as string
+            const content = await db.contents.findByPk(contentID)
+            if (!content) {
+                res.status(404).send({
+                    error: `Content with this id does not exist: ${contentID}`
+                })
+                return null
+            }
+            return content
+        },
+}
+
+export default ContentController

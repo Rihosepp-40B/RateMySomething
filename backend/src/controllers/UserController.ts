@@ -6,7 +6,7 @@ import {User} from "../models/User.ts"
 
 const UserController = {
     async create(req: express.Request, res: express.Response) {
-        const requiredFields = ['UserName', 'EmailAddress', 'Password', 'PasswordConfirmation']
+        const requiredFields = ['UserName', 'EmailAddress', 'DateOfBirth', 'Password', 'PasswordConfirmation']
         const missingFields = requiredFields.filter(field => !req.body[field]);
         if (missingFields.length > 0) {
             return res.status(400)
@@ -29,6 +29,7 @@ const UserController = {
             id: uuidv7(),
             UserName: req.body.UserName,
             EmailAddress: req.body.EmailAddress,
+            DateOfBirth: req.body.DateOfBirth,
             UserStatus: "unverified",
             PasswordHASH: passwordHASH
         })
@@ -71,13 +72,13 @@ const UserController = {
     async getById(req: express.Request, res: express.Response) {
         //kas on küpsis olemas
         if (!res.locals.userId) {
-            return res.status(403).send({error:"Access Denied"})
+            return res.status(403).send({error:"Access Denied"}),
             console.log("--- nocookie")
         }
         //Kes teeb päringu
         const handler = await db.users.findByPk(res.locals.userId)
         if (handler?.UserStatus !== "admin" || !handler) {
-            return res.status(403).send({error:"AccessDenied"})
+            return res.status(403).send({error:"Access Denied"}),
             console.log("--- nohandler")
         }
         
@@ -107,8 +108,9 @@ const UserController = {
 
     async modifyByID(req: express.Request, res: express.Response) {
         // kas küpsis on
-        if(req.params.id !== res.locals.userID) {
-            return res.status(403).send({error:"Acess Denied"})
+        if(req.params.id !== res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"}),
+            console.log("--- nocookie")
         }
         const handler = await db.users.findByPk(res.locals.userId)
         const requiredFields = ['UserName', 'EmailAddress', "Password", "PasswordConfirmation"]
@@ -141,11 +143,9 @@ const UserController = {
             UserName: req.body.UserName || userToBeModified!.UserName,
             PasswordHASH: userToBeModified!.PasswordHASH,
             EmailAddress: req.body.EmailAddress || userToBeModified!.EmailAddress,
+            DateOfBirth: req.body.DateOfBirth|| userToBeModified!.DateOfBirth,
             SignUpDate: userToBeModified!.SignupDate,
             UserStatus: userToBeModified!.UserStatus,
-            UserCollectionID: req.body.UserCollectionID || userToBeModified!.UserCollectionID,
-            UserCommentsIDs: req.body.UserCommentsIDs || userToBeModified!.UserCommentsIDs,
-            ReviewListID: req.body.ReviewListID || userToBeModified!.ReviewListID,
             updatedAt: new Date()
         }
 
@@ -207,8 +207,6 @@ const UserController = {
         return user
     },
     
-
-
 }
 
 export default UserController

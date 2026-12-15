@@ -148,7 +148,6 @@ const CommentController = {
         return res.status(204).send({error: `No content`})
     },
 
-
     async getComment(req: express.Request, res: express.Response) {
         let commentID: string = req.params.id as string
         const comment = await db.comments.findByPk(commentID)

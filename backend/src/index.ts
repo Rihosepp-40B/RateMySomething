@@ -36,7 +36,7 @@ appRoutes(app)
 
     app.listen(port, async() =>
 {
-    if (process.env.sync === "TRUE")
+    if (process.env.SYNC === "TRUE")
     {
         try {
         await sync()

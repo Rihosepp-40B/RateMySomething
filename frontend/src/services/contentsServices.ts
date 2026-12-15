@@ -1,5 +1,5 @@
 import { apiFetch } from "@/api/client"
-import type {Content, MovieSummary} from "@/types/Content"
+import type {Content, ContentSummary} from "@/types/Content"
 const API_URL = import.meta.env.VITE_BACKEND_URL
 
 export const moviesServices = {

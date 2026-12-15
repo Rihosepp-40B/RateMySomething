@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from "vue"
-import { usersServices } from "@/services/userServices"
+import { usersServices } from "@/../../services/userServices"
 import type { UserRegister } from "@/types/User"
 import router from "@/router"
 
-const props = definedProps<{
+const props = defineProps<{
     userId?: string | null
 }>()
 
@@ -18,11 +18,12 @@ const saving = ref(false)
 function emptyUser(): UserRegister {
     return {
         UserName: "",
-        EmailAadress: "",
+        EmailAddress: "",
         UserStatus: null,
         SignupDate: new Date(),
+        DateOfBirth: new Date(),
         Password: "",
-        PasswordConfirmed: ""
+        PasswordConfirmation: ""
     }
 }
 const form = ref<UserRegister>(emptyUser())
@@ -32,7 +33,7 @@ async function register() {
     error.value = ""
 
     try {
-        await userServices.register(form.value)
+        await usersServices.register(form.value)
         router.replace("/login")
     } catch (err) {
         error.value = "Saving has failed"
@@ -68,16 +69,20 @@ async function register() {
                     </div>
                     
                     <div class="group" style="width: 400px">
-                    <label for="UserName">User name:</label><br/>
-                    <input id="UserName" type="text" v-model="form.UserName" required/><br/><br/>
+                        <label for="UserName">User name:</label><br/>
+                        <input id="UserName" type="text" v-model="form.UserName" required/><br/><br/>
                     </div>
                     <div class="group" style="width: 400px">
-                    <label for="Password">Input new password:</label><br/>
-                    <input id="Password" type="text" v-model="form.Password" required/><br/><br/>
+                        <label for="DateOfBirth">User name:</label><br/>
+                        <input id="DateOfBirth" type="date" v-model="form.DateOfBirth" required/><br/><br/>
                     </div>
                     <div class="group" style="width: 400px">
-                    <label for="PasswordConfirmation">Input new password:</label><br/>
-                    <input id="PasswordConfirmation" type="text" v-model="form.PasswordConfirmation" 
+                        <label for="Password">Input new password:</label><br/>
+                        <input id="Password" type="text" v-model="form.Password" required/><br/><br/>
+                    </div>
+                    <div class="group" style="width: 400px">
+                        <label for="PasswordConfirmation">Input new password:</label><br/>
+                        <input id="PasswordConfirmation" type="text" v-model="form.PasswordConfirmation" 
                     required/><br/><br/></div>
                     <button type="submit" :disabled="saving">{{ saving ? "Registering user, please hold":"Register" }}</button><br/><br/>
                 </form>

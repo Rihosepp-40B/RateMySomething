@@ -112,7 +112,7 @@ const CommentController = {
             id: commentToBeModified.id,
             UserID: commentToBeModified.UserID,
             ContentID: commentToBeModified.ContentID,
-            Comment: commentToBeModified.Comment,
+            Comment: req.body.Comment,
                         
             updatedAt: new Date()
         }
@@ -122,7 +122,8 @@ const CommentController = {
          return res.location(`${Utilities.getBaseURL(req)}/comments/${commentToBeModified}`)
         .status(201)
         .send(modifiedComment)
-    },
+    },  
+
     async deleteById(req: express.Request, res: express.Response) {
         if (!res.locals.userId) {
             console.log("no userid")
@@ -138,14 +139,17 @@ const CommentController = {
         if (!commentToBeDeleted) {
             return;
         }
-        if (handler?.UserStatus !== "admin" || handler?.id !== commentToBeDeleted?.UserID) {
-            return res.status(403).send({error: "Access Denied"})
+        if (handler?.UserStatus !== "admin") {
+            if (handler.id !== commentToBeDeleted?.UserID) {
+                return res.status(403).send({error: "Access Denied"})
+            }            
         }
 
         
         await commentToBeDeleted.destroy();
         return res.status(204).send({error: `No content`})
     },
+
     async getComment(req: express.Request, res: express.Response) {
         let commentID: string = req.params.id as string
         const comment = await db.comments.findByPk(commentID)

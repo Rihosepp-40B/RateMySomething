@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
-//import {useAuth} from "@/composables/useAuth"
-//const {user, logout } = useAuth() 
+  import {useAuth} from "@/composables/useAuth"
+  const {user, /*logout*/ } = useAuth() 
 </script>
 
 <template>

@@ -6,13 +6,17 @@ import {Content} from "../models/Content.ts"
 
 const ContentController = {
     async create(req: express.Request, res: express.Response) {
-        //Must be admin
+
         if(!res.locals.userId) {
             return res.status(403).send({error:"Access Denied"})
         }
         const handler = await db.users.findByPk(res.locals.userId)
-        if (handler?.UserStatus !== "admin") {
-            return res.status(403).send({error: "Access Denied, missing credentials"})
+        // if (handler?.UserStatus !== "admin") {
+        //     return res.status(403).send({error: "Access Denied, missing credentials"})
+        // }
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
         }
 
         //Check content
@@ -62,13 +66,24 @@ const ContentController = {
     },
 
     async modifyByID(req: express.Request, res: express.Response) {
-        // must be admin
+        
         if(!res.locals.userId) {
             return res.status(403).send({error:"Access Denied"})
         }
+        // Must be comment creator
         const handler = await db.users.findByPk(res.locals.userId)
-        if (handler?.UserStatus !== "admin") {
-            return res.status(403).send({error: "Access Denied, missing credentials"})
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+
+        const contentToBeModified = await ContentController.getContent(req, res)
+        if (!contentToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+        if (handler?.id !== contentToBeModified.UserID) {
+            return res.status(403).send({error: "Access Denied"})
         }
 
         const requiredFields = ['Title', 'CategoryID']
@@ -78,25 +93,12 @@ const ContentController = {
                 error:"Missing parameters, recheck input data",
                 missing: missingFields
             })
-        }
-
-        const contentToBeModified = await ContentController.getContent(req, res)
-        if (!contentToBeModified) {
-            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
-        }
-
-        const addedRating = req.body.TotalRatingScore
-        let addedCounter = 0
-        if (addedRating > 0) {
-            addedCounter = 1
-        }
+        }   
 
         const modifiedContent = {
             Title: req.body.Title || contentToBeModified.Title,
             ImageData: req.body.ImageData || contentToBeModified.ImageData,
-            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID,
-            TotalRatingScore: contentToBeModified.TotalRatingScore + addedRating,
-            RateCounter: contentToBeModified.RateCounter + addedCounter
+            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID
         }
 
         await db.contents.update(modifiedContent, {where: {id: req.params.id}})
@@ -111,9 +113,11 @@ const ContentController = {
         if(!res.locals.userId) {
             return res.status(403).send({error:"Access Denied"})
         }
+        // Must be admin or comment owner
         const handler = await db.users.findByPk(res.locals.userId)
-        if (handler?.UserStatus !== "admin") {
-            return res.status(403).send({error: "Access Denied, missing credentials"})
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
         }
 
         if (!req.params.id) {
@@ -124,6 +128,13 @@ const ContentController = {
         if (!contentToBeDeleted) {
             return;
         }
+
+        if (handler?.UserStatus !== "admin") {
+            if (handler.id !== contentToBeDeleted?.UserID) {
+                return res.status(403).send({error: "Access Denied"})
+            }            
+        }
+        
         await contentToBeDeleted.destroy();
         return res.status(204).send({error:"No content"})
     },

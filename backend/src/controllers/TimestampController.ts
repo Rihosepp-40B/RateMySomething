@@ -4,6 +4,25 @@ import {v7 as uuidv7} from "uuid"
 import Utilities from "./Utilities.ts"
 
 const TimestampController = {
+    async createRecord(userId: string, contentId: string) {
+        const existingTimestamp = await db.timestamps.findOne({
+            where: {
+                UserID: userId,
+                ContentID: contentId
+            }
+        });
+
+        if (existingTimestamp) {
+            return null;
+        }
+
+        return await db.timestamps.create({
+            id: uuidv7(),
+            UserID: userId,
+            ContentID: contentId,
+        });
+    },
+
     async create(req: express.Request, res: express.Response) {
         //Must be registered user
         if(!res.locals.userId) {
@@ -12,26 +31,16 @@ const TimestampController = {
         const handler = await db.users.findByPk(res.locals.userId)
         if (!handler) {
             return res.status(403).send({error: "Access Denied, please login!"})
+        }        
+
+        const createdTimestamp = await TimestampController.createRecord(
+            res.locals.userId,
+            req.body.ContentID
+        );
+
+        if(!createdTimestamp) {
+            return res.status(409).send({ error: "You have already rated this content today!" });
         }
-
-        const existingTimestamp = await db.timestamps.findOne({
-            where: {
-                UserID: res.locals.userId,
-                ContentID: req.body.ContentID
-            }
-        });
-
-        if (existingTimestamp) {
-            return res.status(409).send({error: "You have already rated this content today!"})
-        }
-
-        const newTimestamp = {
-            id: uuidv7(),
-            UserID: res.locals.userId,
-            ContentID: req.body.ContentID
-        }
-
-        const createdTimestamp = await db.timestamps.create(newTimestamp)
 
         return res.location(`${Utilities.getBaseURL(req)}/timestamps/${createdTimestamp.id}`)
         .send({"OK":"OK"})

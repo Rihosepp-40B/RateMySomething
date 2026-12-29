@@ -46,7 +46,7 @@ export default function initContentModel(sequelize: Sequelize) {
                 type: DataTypes.UUID,
                 allowNull: true,
                 references: {
-                    model: 'category',
+                    model: 'Categories',
                     key: 'id'
                 },
                 onUpdate: 'CASCADE',

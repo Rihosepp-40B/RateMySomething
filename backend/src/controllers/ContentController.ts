@@ -3,6 +3,7 @@ import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
 import {Content} from "../models/Content.ts"
+import TimestampController from "./TimestampController.ts"
 
 const ContentController = {
     async create(req: express.Request, res: express.Response) {
@@ -150,6 +151,65 @@ const ContentController = {
             }
             return content
         },
+
+    async rateContentById (req: express.Request, res: express.Response) {
+        // Must be user
+        if(!res.locals.userId) {
+            return res.status(403).send({error:"Access Denied"})
+        }
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+        }
+
+        const contentToBeRated = await ContentController.getContent(req, res)
+        if (!contentToBeRated) {
+            return;
+        }
+        
+        const requiredFields = ['TotalRatingScore']
+        const missingFields = requiredFields.filter(field => !req.body[field]);
+        if (missingFields.length > 0) {
+            return res.status(400).send({
+                error:"Missing parameters, recheck input data",
+                missing: missingFields
+            })
+        }
+
+        const addedRating = req.body.TotalRatingScore
+        let addedCounter = 0
+        if (addedRating > 0) {
+            addedCounter = 1
+            
+            const createdTimestamp = await TimestampController.createRecord(
+                res.locals.userId,
+                contentToBeRated.id
+            );
+
+            if (!createdTimestamp) {
+            return res.status(409).send({ error: "You have already rated this content today!" });
+            }
+        }
+
+        const ratedContent = {
+            Title: contentToBeRated.Title,
+            ImageData: contentToBeRated.ImageData,
+            CategoryID: contentToBeRated.CategoryID,
+            TotalRatingScore: contentToBeRated.TotalRatingScore + addedRating,
+            RateCounter: contentToBeRated.RateCounter + addedCounter,
+            createdAt: contentToBeRated.createdAt,
+            updatedAt: contentToBeRated.updatedAt,
+        }
+
+        await db.contents.update(ratedContent, {
+            where: {id: req.params.id},
+            silent: true,
+        })
+
+        return res.location(`${Utilities.getBaseURL(req)}/contents/${contentToBeRated}.id`)
+        .status(201)
+        .send(ratedContent)
+    },
 }
 
 export default ContentController

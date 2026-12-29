@@ -45,12 +45,12 @@ export default function initContentModel(sequelize: Sequelize) {
             CategoryID: {
                 type: DataTypes.UUID,
                 allowNull: true,
-                // references: {
-                //     model: 'category',
-                //     key: 'id'
-                // },
-                // onUpdate: 'CASCADE',
-                // onDelete: 'SET NULL',
+                references: {
+                    model: 'category',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL',
             },
             ImageData: {
                 type: DataTypes.BLOB,

@@ -5,7 +5,8 @@ import UserModel from "./models/User.ts";
 import ContentModel from "./models/Content.ts";
 import ReportModel from "./models/Report.ts";
 import CommentModel from "./models/Comment.ts";
-import TimestampModel from "./models/Timestamp.ts"
+import TimestampModel from "./models/Timestamp.ts";
+import CategoryModel from "./models/Category.ts"
 
 const sequelize = new Sequelize(
     process.env.DB_NAME!,
@@ -33,6 +34,7 @@ const connect = async (): Promise<void> =>
 //mudeli registratsioon
 const _User = UserModel(sequelize)
 const _Content = ContentModel(sequelize)
+const _Category = CategoryModel(sequelize)
 const _Report = ReportModel(sequelize)
 const _Comment = CommentModel(sequelize)
 const _Timestamp = TimestampModel(sequelize)
@@ -44,6 +46,7 @@ const db =
     //(modelobj)
     users: _User,
     contents: _Content,
+    categories: _Category,
     reports: _Report,
     comments: _Comment,
     timestamps: _Timestamp

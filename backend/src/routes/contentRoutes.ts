@@ -10,5 +10,6 @@ router.get("/", (req, res, next) => {next()}, ContentController.getall)
 router.get("/:id", ContentController.getById)
 router.put("/:id", jwtAuth, ContentController.modifyByID)
 router.delete("/:id",jwtAuth, ContentController.deleteById)
+router.put("/:id/rate", jwtAuth, ContentController.rateContentById)
 
 export default router

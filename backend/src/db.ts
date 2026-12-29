@@ -5,7 +5,7 @@ import UserModel from "./models/User.ts";
 import ContentModel from "./models/Content.ts";
 import ReportModel from "./models/Report.ts";
 import CommentModel from "./models/Comment.ts";
-import TimestampModel from "./models/TimeStamp.ts"
+import TimestampModel from "./models/Timestamp.ts"
 
 const sequelize = new Sequelize(
     process.env.DB_NAME!,
@@ -53,12 +53,11 @@ const sync = async(): Promise<void> =>
 {
     await sequelize.sync({alter:true})
 
-    await sequelize.query("SET GLOBAL event_scheduler = ON;");
     await sequelize.query(`
         CREATE EVENT IF NOT EXISTS delete_expired_timestamps
-        ON SCHEDULE EVERY 15 MINUTE
+        ON SCHEDULE EVERY 1 MINUTE
         DO
-        DELETE FROM timestamps WHER expiresAt <= NOW();
+        DELETE FROM Timestamps WHERE expiresAt <= UTC_TIMESTAMP();
         `);
 
     console.log("Synchronization comp1337")

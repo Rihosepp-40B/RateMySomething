@@ -29,12 +29,19 @@ const ContentController = {
             })
         }
 
+        let categoryId = req.body?.CategoryID
+
+        const checkCategoryID = await db.categories.findByPk(categoryId)
+        if (!checkCategoryID) {
+            categoryId = null
+        }
+
         const newContent = {
             id: uuidv7(),
             UserID: res.locals.userId,
             Title: req.body.Title,
             ImageData: req.body.ImageData,
-            CategoryID: req.body.CategoryID,
+            CategoryID: categoryId,
             TotalRatingScore: 0,
             RateCounter: 0,
             createdAt: new Date(),
@@ -93,12 +100,19 @@ const ContentController = {
                 error:"Missing parameters, recheck input data",
                 missing: missingFields
             })
-        }   
+        }
+
+        let categoryId = req.body?.CategoryID
+
+        const checkCategoryID = await db.categories.findByPk(categoryId)
+        if (!checkCategoryID) {
+            categoryId = contentToBeModified.CategoryID
+        }
 
         const modifiedContent = {
             Title: req.body.Title || contentToBeModified.Title,
             ImageData: req.body.ImageData || contentToBeModified.ImageData,
-            CategoryID: req.body.CategoryID || contentToBeModified.CategoryID
+            CategoryID: categoryId
         }
 
         await db.contents.update(modifiedContent, {where: {id: req.params.id}})

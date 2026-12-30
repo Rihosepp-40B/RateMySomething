@@ -248,6 +248,27 @@ const ContentController = {
             )
         )
     },
+
+    async getContentByCategoryId (req: express.Request, res: express.Response) {
+        const searchCategoryId = req.params.CategoryID as string;
+        
+        const confirmID = await db.categories.findByPk(searchCategoryId)
+        if (!confirmID) {
+            return res.status(404).send({error: `Category ID ${searchCategoryId} not found`})
+        }
+
+        const content = await db.contents.findAll({where: {CategoryID: searchCategoryId}});
+        if (!content?.length) {
+            return res.status(404).send({error: `No content`})
+        }
+
+        return res.status(200).send(
+            content.map(
+                ({id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}) =>
+                {return {id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}}
+            )
+        )
+    },
 }
 
 export default ContentController

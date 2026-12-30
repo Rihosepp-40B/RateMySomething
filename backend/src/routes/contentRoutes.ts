@@ -12,5 +12,6 @@ router.put("/:id", jwtAuth, ContentController.modifyByID)
 router.delete("/:id",jwtAuth, ContentController.deleteById)
 router.put("/:id/rate", jwtAuth, ContentController.rateContentById)
 router.get("/user/:UserID", ContentController.getContentByUserId)
+router.get("/category/:CategoryID", ContentController.getContentByCategoryId)
 
 export default router

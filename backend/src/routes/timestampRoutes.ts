@@ -6,5 +6,6 @@ import TimestampController from "../controllers/TimestampController.ts"
 const router = express.Router();
 
 router.post("/", (req, res, next) => {next()}, jwtAuth, checkRequestBody, TimestampController.create)
+router.get("/", jwtAuth, TimestampController.getall)
 
 export default router

@@ -23,12 +23,31 @@ const ReportController = {
                 missing: missingFields
             })
         }
+
+        if (req.body?.ContentID) {
+            console.log("siin")
+            const checkContentId = await db.content.findByPk(req.body.ContentID)
+            if (req.body?.ContentID && !checkContentId) {
+                return res.status(404).send({
+                    error: `ContentID not found`
+                })
+            }
+        }
+
+        if (req.body?.CommentID) {
+            const checkCommentId = await db.content.findByPk(req.body.CommentID)
+            if (req.body?.CommentID && !checkCommentId) {
+                return res.status(404).send({
+                    error: `CommentID not found`
+                })
+            }
+        }
         
         const newReport = {
             id: uuidv7(),
             UserID: res.locals.userId,
-            ContentID: req.body.ContentID,
-            CommentID: req.body.CommentID,
+            ContentID: req.body.ContentID || null,
+            CommentID: req.body.CommentID || null,
             Description: req.body.Description,
             ReportStatus: "pending",
             createdAt: new Date(),

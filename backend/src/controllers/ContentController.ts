@@ -160,6 +160,7 @@ const ContentController = {
         const handler = await db.users.findByPk(res.locals.userId)
         if (!handler) {
             console.log("no handler")
+            return res.status(403).send({error: "Access Denied, please login!"})
         }
 
         const contentToBeRated = await ContentController.getContent(req, res)
@@ -178,17 +179,18 @@ const ContentController = {
 
         const addedRating = req.body.TotalRatingScore
         let addedCounter = 0
-        if (addedRating > 0) {
-            addedCounter = 1
+        if (typeof addedRating !== "number" || !Number.isInteger(addedRating) || addedRating > 5 || addedRating <= 0) {
+            return res.status(400).send({error: "Incorrect parameters"})
+        }
+        addedCounter = 1
             
-            const createdTimestamp = await TimestampController.createRecord(
-                res.locals.userId,
-                contentToBeRated.id
-            );
+        const createdTimestamp = await TimestampController.createRecord(
+            res.locals.userId,
+            contentToBeRated.id
+        );
 
-            if (!createdTimestamp) {
+        if (!createdTimestamp) {
             return res.status(409).send({ error: "You have already rated this content today!" });
-            }
         }
 
         const ratedContent = {

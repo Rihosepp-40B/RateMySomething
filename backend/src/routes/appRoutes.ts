@@ -24,5 +24,5 @@ export default (app: express.Application): void => {
 
     app.use("/timestamps", (req, res, next) => {next()}, timestampRoutes)
 
-    app.use("/category, categoryRoutes")
+    app.use("/category", (req, res, next) => {next()}, categoryRoutes)
 }

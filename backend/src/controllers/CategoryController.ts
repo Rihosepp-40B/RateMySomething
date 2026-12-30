@@ -63,6 +63,25 @@ const CategoryController = {
             .send(category)
     },
 
+    async deleteById(req: express.Request, res: express.Response) {
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler.UserStatus !== "admin") {
+            console.log("not admin")
+            return res.status(403).send({error:"Access denied!"})
+        }
+
+        const categoryToBeDeleted = await CategoryController.getCategory(req, res)
+        if (!categoryToBeDeleted) {
+            return;
+        }
+        await categoryToBeDeleted.destroy();
+        return res.status(204).send()
+    },
+
     async getCategory(req: express.Request, res: express.Response) {
         const id = req.params.id
 

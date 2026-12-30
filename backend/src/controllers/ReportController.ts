@@ -26,7 +26,7 @@ const ReportController = {
 
         if (req.body?.ContentID) {
             console.log("siin")
-            const checkContentId = await db.content.findByPk(req.body.ContentID)
+            const checkContentId = await db.contents.findByPk(req.body.ContentID)
             if (req.body?.ContentID && !checkContentId) {
                 return res.status(404).send({
                     error: `ContentID not found`
@@ -35,7 +35,7 @@ const ReportController = {
         }
 
         if (req.body?.CommentID) {
-            const checkCommentId = await db.content.findByPk(req.body.CommentID)
+            const checkCommentId = await db.contents.findByPk(req.body.CommentID)
             if (req.body?.CommentID && !checkCommentId) {
                 return res.status(404).send({
                     error: `CommentID not found`

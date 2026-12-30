@@ -5,6 +5,7 @@ import contentRoutes from "./contentRoutes.ts"
 import reportRoutes from "./reportRoutes.ts"
 import commentRoutes from "./commentRoutes.ts"
 import timestampRoutes from "./timestampRoutes.ts"
+import categoryRoutes from "./categoryRoutes.ts"
 
 export default (app: express.Application): void => {
     app.use(
@@ -22,4 +23,6 @@ export default (app: express.Application): void => {
     app.use("/comments", (req, res, next) => {next()}, commentRoutes)
 
     app.use("/timestamps", (req, res, next) => {next()}, timestampRoutes)
+
+    app.use("/category, categoryRoutes")
 }

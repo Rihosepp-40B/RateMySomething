@@ -2,7 +2,6 @@ import * as express from "express"
 import {db} from "../db.ts"
 import Utilities from "./Utilities.ts"
 import {v7 as uuidv7} from "uuid"
-import {Content} from "../models/Content.ts"
 import TimestampController from "./TimestampController.ts"
 
 const ContentController = {
@@ -45,7 +44,7 @@ const ContentController = {
         const createdContent = await db.contents.create(newContent)
 
         return res
-        .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
+        .location(`${Utilities.getBaseURL(req)}/contents/${createdContent.id}`)
         .send({"OK":"OK"})
         .status(201);
     },
@@ -211,6 +210,27 @@ const ContentController = {
         return res.location(`${Utilities.getBaseURL(req)}/contents/${contentToBeRated}.id`)
         .status(201)
         .send(ratedContent)
+    },
+
+    async getContentByUserId (req: express.Request, res: express.Response) {
+        const searchUserId = req.params.UserID as string;
+        
+        const confirmID = await db.users.findByPk(searchUserId)
+        if (!confirmID) {
+            return res.status(404).send({error: `User ID ${searchUserId} not found`})
+        }
+
+        const content = await db.contents.findAll({where: {UserID: searchUserId}});
+        if (!content?.length) {
+            return res.status(404).send({error: `No content`})
+        }
+
+        return res.status(200).send(
+            content.map(
+                ({id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}) =>
+                {return {id, Title, ImageData, CategoryID, TotalRatingScore, RateCounter}}
+            )
+        )
     },
 }
 

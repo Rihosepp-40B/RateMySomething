@@ -43,6 +43,16 @@ const CategoryController = {
             .send({"OK":"OK"});
     },
 
+    async getAll(req: express.Request, res: express.Response) {  
+        const categories = await db.categories.findAll();
+        return res.status(200).send(
+            categories.map(
+                ({id, Title, Description}) =>
+                    {return {id, Title, Description}} 
+            ))
+                
+    },
+
     async getById(req: express.Request, res: express.Response) {
         const category = await CategoryController.getCategory(req, res)
         if(!category) {

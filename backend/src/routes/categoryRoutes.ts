@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.post("/", jwtAuth, checkRequestBody, CategoryController.create)
 //router.get("/", (req, res, next) => {next()}, CategoryController.getAll)
-//router.get("/:id", CategoryController.getById)
+router.get("/:id", CategoryController.getById)
 //router.put("/:id", jwtAuth, checkRequestBody, CategoryController.modifyByID)
 //router.delete("/:id",jwtAuth, CategoryController.deleteById)
 

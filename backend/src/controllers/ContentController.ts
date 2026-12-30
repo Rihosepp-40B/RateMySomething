@@ -45,7 +45,7 @@ const ContentController = {
         const createdContent = await db.contents.create(newContent)
 
         return res
-        .location(`${Utilities.getBaseURL(req)}/content/${createdContent.id}`)
+        .location(`${Utilities.getBaseURL(req)}/contents/${createdContent.id}`)
         .send({"OK":"OK"})
         .status(201);
     },

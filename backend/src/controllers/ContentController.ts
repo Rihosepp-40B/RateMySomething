@@ -188,9 +188,11 @@ const ContentController = {
             contentToBeRated.id
         );
 
-        if (!createdTimestamp) {
+        if(createdTimestamp === "exists") {
             return res.status(409).send({ error: "You have already rated this content today!" });
-        }
+        } else if (createdTimestamp === "conflict") {
+            return res.status(404).send({ error: "ContentID or UserID not found!"
+        })};
 
         const ratedContent = {
             Title: contentToBeRated.Title,

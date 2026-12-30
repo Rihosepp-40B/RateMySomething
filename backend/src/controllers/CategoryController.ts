@@ -43,6 +43,38 @@ const CategoryController = {
             .send({"OK":"OK"});
     },
 
+    async getById(req: express.Request, res: express.Response) {
+        const category = await CategoryController.getCategory(req, res)
+        if(!category) {
+            return
+        }
+        return res
+            .status(200)
+            .send(category)
+    },
+
+    async getCategory(req: express.Request, res: express.Response) {
+        const id = req.params.id
+
+            if (typeof id !== "string") {
+                res.status(400).send({
+                    error: "Invalid category ID!"
+                })
+                return
+            }
+
+        const category = await db.categories.findByPk(id)
+
+        if (!category) {
+            res.status(404).send({
+                error: "Category not found!"
+            })
+            return
+        }
+
+        return category
+        },
+
 }
 
 export default CategoryController

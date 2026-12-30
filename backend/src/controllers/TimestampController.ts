@@ -5,6 +5,11 @@ import Utilities from "./Utilities.ts"
 
 const TimestampController = {
     async createRecord(userId: string, contentId: string) {
+        const checkUserId = await db.users.findByPk(userId)
+        const checkContentId = await db.contents.findByPk(contentId)
+        if (!checkUserId || !checkContentId) {
+            return "conflict";
+        }
         const existingTimestamp = await db.timestamps.findOne({
             where: {
                 UserID: userId,
@@ -13,7 +18,7 @@ const TimestampController = {
         });
 
         if (existingTimestamp) {
-            return null;
+            return "exists";
         }
 
         return await db.timestamps.create({
@@ -38,9 +43,11 @@ const TimestampController = {
             req.body.ContentID
         );
 
-        if(!createdTimestamp) {
+        if(createdTimestamp === "exists") {
             return res.status(409).send({ error: "You have already rated this content today!" });
-        }
+        } else if (createdTimestamp === "conflict") {
+            return res.status(404).send({ error: "ContentID or UserID not found!"
+        })};
 
         return res.location(`${Utilities.getBaseURL(req)}/timestamps/${createdTimestamp.id}`)
         .send({"OK":"OK"})

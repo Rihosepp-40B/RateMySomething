@@ -60,9 +60,9 @@ const TimestampController = {
             }
             if (handler?.UserStatus === "admin") {
                 console.log("is admin")
-                const reports = await db.timestamps.findAll();
+                const timestamps = await db.timestamps.findAll();
                 return res.status(200).send(
-                    reports.map(
+                    timestamps.map(
                         ({id, UserID, ContentID, createdAt, expiresAt}) =>
                             {return {id, UserID, ContentID, createdAt, expiresAt}} 
                     )

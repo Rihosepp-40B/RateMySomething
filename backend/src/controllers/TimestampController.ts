@@ -79,6 +79,75 @@ const TimestampController = {
                 return res.status(403).send({error:"Access denied!"})
             }
         },
+
+    async modifyByID(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied"})
+        }
+
+        const timestampToBeModified = await TimestampController.getTimestamp(req, res)
+        if (!timestampToBeModified) {
+            return res.status(404).send({error: `Content with this ID is not found. ${req.params.id}`})
+        }
+
+        const modifiedTimestamp = {
+            id: timestampToBeModified.id,
+            UserID: timestampToBeModified.UserID,
+            ContentID: timestampToBeModified.ContentID,
+            expiresAt: req.body.expiresAt || timestampToBeModified.expiresAt
+        }
+
+        await db.timestamps.update(modifiedTimestamp, {where: {id: req.params.id}})
+
+         return res.location(`${Utilities.getBaseURL(req)}/timestamps/${timestampToBeModified}`)
+        .status(201)
+        .send(modifiedTimestamp)
+    },
+
+    async deleteById(req: express.Request, res: express.Response) {
+        if (!res.locals.userId) {
+            console.log("no userid")
+            return res.status(403).send({error:"Access Denied"})
+        }
+        // Must be admin
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (!handler) {
+            console.log("no handler")
+            return res.status(403).send({error:"Access denied!"})
+        }
+        if (handler?.UserStatus !== "admin") {
+            return res.status(403).send({error: "Access Denied"})
+        }
+
+        const timestampToBeDeleted = await TimestampController.getTimestamp(req, res)
+        if (!timestampToBeDeleted) {
+            return;
+        }
+        await timestampToBeDeleted.destroy();
+        return res.status(204).send({error: `No content`})
+    },
+
+    async getTimestamp(req: express.Request, res: express.Response) {
+        let timestampID: string = req.params.id as string
+        const timestamp = await db.timestamps.findByPk(timestampID)
+        if(!timestamp) {
+            res.status(404).send({
+                error: `Timestamp with this ID does not exist: ${timestampID}`
+            })
+            return null
+        }
+        return timestamp
+    },
 }
 
 export default TimestampController

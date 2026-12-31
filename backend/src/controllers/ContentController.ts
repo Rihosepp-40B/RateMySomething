@@ -222,7 +222,7 @@ const ContentController = {
 
         const content = await db.contents.findAll({where: {UserID: searchUserId}});
         if (!content?.length) {
-            return res.status(404).send({error: `No content`})
+            return res.status(204).send({error: `No content`})
         }
 
         return res.status(200).send(
